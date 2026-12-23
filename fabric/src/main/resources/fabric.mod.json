@@ -9,17 +9,17 @@
     ],
     "contact": {
         "homepage": "https://fabricmc.net/",
-        "sources": "https://github.com/xFrah/Map-Previews"
+        "sources": "https://github.com/xFrah/Shulker-Piston"
     },
     "license": "${license}",
     "icon": "${mod_id}.png",
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.fdimo.mappreviews.MapPreviewsMod"
+            "com.fdimo.shulkerpiston.ShulkerPistonMod"
         ],
         "client": [
-            "com.fdimo.mappreviews.client.MapPreviewsClient"
+            "com.fdimo.shulkerpiston.client.ShulkerPistonClient"
         ]
     },
     "mixins": [
