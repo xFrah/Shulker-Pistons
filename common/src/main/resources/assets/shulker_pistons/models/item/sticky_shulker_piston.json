@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_shulker_box",
+  "textures": {
+    "particle": "shulker_pistons:block/shulker_piston_side"
+  }
+}

@@ -8,18 +8,18 @@
         "${mod_author}"
     ],
     "contact": {
-        "homepage": "https://fabricmc.net/",
-        "sources": "https://github.com/xFrah/Shulker-Piston"
+        "homepage": "https://github.com/xFrah/Shulker-Pistons",
+        "sources": "https://github.com/xFrah/Shulker-Pistons"
     },
     "license": "${license}",
     "icon": "${mod_id}.png",
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.fdimo.shulkerpiston.ShulkerPistonMod"
+            "com.fdimo.shulkerpistons.ShulkerPistonsMod"
         ],
         "client": [
-            "com.fdimo.shulkerpiston.client.ShulkerPistonClient"
+            "com.fdimo.shulkerpistons.client.ShulkerPistonsClient"
         ]
     },
     "mixins": [
@@ -31,9 +31,5 @@
         "fabric-api": "*",
         "minecraft": "${minecraft_version}",
         "java": ">=${java_version}"
-    },
-    "suggests": {
-        "another-mod": "*"
     }
 }
-  
