@@ -2,16 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "S": {
-      "item": "minecraft:shulker_shell"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    }
+    "S": "minecraft:shulker_shell",
+    "E": "minecraft:end_stone",
+    "R": "minecraft:end_rod",
+    "D": "minecraft:redstone"
   },
   "pattern": [
-    "S",
-    "P"
+    " S ",
+    "ERE",
+    "EDE"
   ],
   "result": {
     "count": 1,
