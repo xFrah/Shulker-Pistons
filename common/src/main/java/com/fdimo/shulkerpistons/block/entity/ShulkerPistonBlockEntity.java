@@ -494,6 +494,10 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
         return this.saveCustomOnly(registries);
     }
 
+    public AABB getRenderBoundingBox() {
+        return new AABB(this.worldPosition).inflate(MAX_EXTENSION + 1.0);
+    }
+
     @Nullable
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
