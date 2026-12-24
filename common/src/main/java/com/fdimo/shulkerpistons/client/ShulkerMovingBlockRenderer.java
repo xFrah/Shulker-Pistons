@@ -13,12 +13,17 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class ShulkerMovingBlockRenderer implements BlockEntityRenderer<ShulkerMovingBlockEntity, ShulkerMovingBlockRenderState> {
 
     public ShulkerMovingBlockRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    public AABB getRenderBoundingBox(ShulkerMovingBlockEntity blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 
     @Override
