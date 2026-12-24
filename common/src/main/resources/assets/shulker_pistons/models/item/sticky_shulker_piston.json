@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "shulker_pistons:block/shulker_piston_bottom",
+    "side": "shulker_pistons:block/sticky_shulker_piston_closed_side",
+    "top": "shulker_pistons:block/sticky_shulker_lid_top"
+  }
+}
