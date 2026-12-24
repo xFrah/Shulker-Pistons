@@ -5,13 +5,20 @@
     "S": {
       "item": "minecraft:shulker_shell"
     },
-    "P": {
-      "item": "minecraft:piston"
+    "E": {
+      "item": "minecraft:end_stone"
+    },
+    "R": {
+      "item": "minecraft:end_rod"
+    },
+    "D": {
+      "item": "minecraft:redstone"
     }
   },
   "pattern": [
-    "S",
-    "P"
+    " S ",
+    "ERE",
+    "EDE"
   ],
   "result": {
     "count": 1,
