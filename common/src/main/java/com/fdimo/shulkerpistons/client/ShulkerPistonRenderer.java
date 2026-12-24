@@ -14,7 +14,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -107,10 +106,10 @@ public class ShulkerPistonRenderer implements BlockEntityRenderer<ShulkerPistonB
         int light = state.lightCoords;
         if (state.drawLid && level != null) {
             BlockPos samplePos = blockEntity.getBlockPos().relative(direction, Math.max(1, Math.round(state.extension)));
-            light = LevelRenderer.getLightCoords(level, samplePos);
+            light = LightCoordsUtil.getLightCoords(level, samplePos);
             if (light == 0) {
                 for (Direction side : Direction.values()) {
-                    int sideLight = LevelRenderer.getLightCoords(level, blockEntity.getBlockPos().relative(side));
+                    int sideLight = LightCoordsUtil.getLightCoords(level, blockEntity.getBlockPos().relative(side));
                     if (sideLight > light) {
                         light = sideLight;
                     }

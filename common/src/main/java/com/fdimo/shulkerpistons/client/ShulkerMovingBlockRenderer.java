@@ -75,7 +75,7 @@ public class ShulkerMovingBlockRenderer implements BlockEntityRenderer<ShulkerMo
 
         poseStack.pushPose();
         poseStack.translate(state.xOffset, state.yOffset, state.zOffset);
-        submitNodeCollector.submitMovingBlock(poseStack, state.movingBlock);
+        submitNodeCollector.submitMovingBlock(poseStack, state.movingBlock, 0);
         poseStack.popPose();
     }
 }
