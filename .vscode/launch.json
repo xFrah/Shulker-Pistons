@@ -16,7 +16,7 @@
       ],
       "vmArgs": [
         "@C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\build\\moddev\\clientRunVmArgs.txt",
-        "-Dfml.modFolders\u003dshulker_piston%%C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\bin\\main"
+        "-Dfml.modFolders\u003dshulker_pistons%%C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\neoforge\\run",
       "console": "internalConsole",
@@ -37,7 +37,7 @@
       ],
       "vmArgs": [
         "@C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\build\\moddev\\dataRunVmArgs.txt",
-        "-Dfml.modFolders\u003dshulker_piston%%C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\bin\\main"
+        "-Dfml.modFolders\u003dshulker_pistons%%C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\neoforge\\run",
       "console": "internalConsole",
@@ -58,7 +58,7 @@
       ],
       "vmArgs": [
         "@C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\build\\moddev\\serverRunVmArgs.txt",
-        "-Dfml.modFolders\u003dshulker_piston%%C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\bin\\main"
+        "-Dfml.modFolders\u003dshulker_pistons%%C:\\Users\\fdimo\\Desktop\\Shulker Piston\\neoforge\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\neoforge\\run",
       "console": "internalConsole",
