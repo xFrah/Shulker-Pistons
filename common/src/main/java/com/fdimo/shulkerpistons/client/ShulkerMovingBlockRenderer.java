@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public class ShulkerMovingBlockRenderer implements BlockEntityRenderer<ShulkerMovingBlockEntity> {
 
@@ -15,6 +16,10 @@ public class ShulkerMovingBlockRenderer implements BlockEntityRenderer<ShulkerMo
 
     public ShulkerMovingBlockRenderer(BlockEntityRendererProvider.Context context) {
         this.blockRenderer = context.getBlockRenderDispatcher();
+    }
+
+    public AABB getRenderBoundingBox(ShulkerMovingBlockEntity blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 
     @Override
