@@ -1,1 +1,2 @@
-- Initial release
+- Added obsidian shulker pistons
+- Shulker force blocks block player interacting with blocks through them
