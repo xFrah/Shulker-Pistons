@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "minecraft:shulker_shell",
+    "O": "minecraft:obsidian",
+    "R": "minecraft:end_rod",
+    "D": "minecraft:redstone"
+  },
+  "pattern": [
+    " S ",
+    "ORO",
+    "ODO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "shulker_pistons:obsidian_shulker_piston"
+  }
+}

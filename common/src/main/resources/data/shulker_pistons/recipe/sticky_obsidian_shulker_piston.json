@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "minecraft:slime_ball",
+    "P": "shulker_pistons:obsidian_shulker_piston"
+  },
+  "pattern": [
+    "S",
+    "P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "shulker_pistons:sticky_obsidian_shulker_piston"
+  }
+}
