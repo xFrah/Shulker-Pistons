@@ -166,10 +166,6 @@ public class ShulkerPistonBlock extends PistonBaseBlock implements EntityBlock {
         return getCombinedShape(state, level, pos, true);
     }
 
-    public static VoxelShape getSolidOutlineShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return getCombinedShape(state, level, pos, false, false);
-    }
-
     public static VoxelShape getBarrierSliceShape(BlockState state, BlockGetter level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         if (level.getBlockEntity(pos) instanceof ShulkerPistonBlockEntity be) {
@@ -182,10 +178,6 @@ public class ShulkerPistonBlock extends PistonBaseBlock implements EntityBlock {
     }
 
     private static VoxelShape getCombinedShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
-        return getCombinedShape(state, level, pos, forCollision, !forCollision && ShulkerPhysics.isBarrierRaycast());
-    }
-
-    private static VoxelShape getCombinedShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision, boolean includeBarrier) {
         Direction facing = state.getValue(FACING);
         if (level.getBlockEntity(pos) instanceof ShulkerPistonBlockEntity be) {
             VoxelShape shape = BASE_SHAPE_BY_DIRECTION.get(facing);
@@ -195,7 +187,7 @@ public class ShulkerPistonBlock extends PistonBaseBlock implements EntityBlock {
             if (!lidSlice.isEmpty()) {
                 shape = Shapes.or(shape, lidSlice);
             }
-            if (includeBarrier) {
+            if (!forCollision) {
                 AABB barrier = be.getBarrierBoundingBox(facing);
                 if (barrier != null) {
                     VoxelShape barrierSlice = clipBoxToUnit(barrier);

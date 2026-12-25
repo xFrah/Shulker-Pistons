@@ -75,10 +75,6 @@ public class ShulkerPistonExtensionBlock extends Block {
         return Shapes.empty();
     }
 
-    public static VoxelShape getLidOutlineShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return getExtensionSliceShape(state, level, pos, false, false);
-    }
-
     public static VoxelShape getBarrierSliceShape(BlockState state, BlockGetter level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         int distance = state.getValue(DISTANCE);
@@ -93,10 +89,6 @@ public class ShulkerPistonExtensionBlock extends Block {
     }
 
     private static VoxelShape getExtensionSliceShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
-        return getExtensionSliceShape(state, level, pos, forCollision, !forCollision && ShulkerPhysics.isBarrierRaycast());
-    }
-
-    private static VoxelShape getExtensionSliceShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision, boolean includeBarrier) {
         Direction facing = state.getValue(FACING);
         int distance = state.getValue(DISTANCE);
         BlockPos basePos = getBasePos(pos, state);
@@ -105,7 +97,7 @@ public class ShulkerPistonExtensionBlock extends Block {
             boolean isClient = VersionCompat.isClientSide(level);
             AABB lidInBaseSpace = forCollision ? be.getCollisionLidBoundingBox(facing, isClient) : be.getLidBoundingBox(facing);
             VoxelShape shape = clipBoxToCell(lidInBaseSpace, facing, distance);
-            if (includeBarrier) {
+            if (!forCollision) {
                 AABB barrierInBaseSpace = be.getBarrierBoundingBox(facing);
                 if (barrierInBaseSpace != null) {
                     VoxelShape barrierShape = clipBoxToCell(barrierInBaseSpace, facing, distance);
