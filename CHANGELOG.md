@@ -1,2 +1,4 @@
 - Added obsidian shulker pistons
 - Shulker force blocks block player interacting with blocks through them
+- Shulker force deflects projectiles
+- Fixed texture bug
