@@ -50,14 +50,24 @@ public class ShulkerPistonBlock extends PistonBaseBlock implements EntityBlock {
     });
 
     private final boolean isSticky;
+    private final int blocksPerSide;
 
-    public ShulkerPistonBlock(boolean isSticky, BlockBehaviour.Properties properties) {
+    public ShulkerPistonBlock(boolean isSticky, int blocksPerSide, BlockBehaviour.Properties properties) {
         super(isSticky, properties);
         this.isSticky = isSticky;
+        this.blocksPerSide = blocksPerSide;
     }
 
     public boolean isSticky() {
         return this.isSticky;
+    }
+
+    public int getBlocksPerSide() {
+        return this.blocksPerSide;
+    }
+
+    public int getMaxExtension() {
+        return ShulkerPistonBlockEntity.MAX_POWERED_SIDES * this.blocksPerSide;
     }
 
     @Override
@@ -104,7 +114,8 @@ public class ShulkerPistonBlock extends PistonBaseBlock implements EntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !VersionCompat.isClientSide(level)) {
             Direction facing = state.getValue(FACING);
-            for (int d = 1; d <= ShulkerPistonBlockEntity.MAX_EXTENSION; d++) {
+            int maxExtension = this.getMaxExtension();
+            for (int d = 1; d <= maxExtension; d++) {
                 BlockPos cellPos = pos.relative(facing, d);
                 BlockState cellState = level.getBlockState(cellPos);
                 if (cellState.is(ModRegistry.SHULKER_PISTON_EXTENSION_BLOCK)
@@ -155,24 +166,60 @@ public class ShulkerPistonBlock extends PistonBaseBlock implements EntityBlock {
         return getCombinedShape(state, level, pos, true);
     }
 
-    private static VoxelShape getCombinedShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
+    public static VoxelShape getSolidOutlineShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return getCombinedShape(state, level, pos, false, false);
+    }
+
+    public static VoxelShape getBarrierSliceShape(BlockState state, BlockGetter level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         if (level.getBlockEntity(pos) instanceof ShulkerPistonBlockEntity be) {
-            VoxelShape baseShape = BASE_SHAPE_BY_DIRECTION.get(facing);
+            AABB barrier = be.getBarrierBoundingBox(facing);
+            if (barrier != null) {
+                return clipBoxToUnit(barrier);
+            }
+        }
+        return Shapes.empty();
+    }
+
+    private static VoxelShape getCombinedShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
+        return getCombinedShape(state, level, pos, forCollision, !forCollision && ShulkerPhysics.isBarrierRaycast());
+    }
+
+    private static VoxelShape getCombinedShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision, boolean includeBarrier) {
+        Direction facing = state.getValue(FACING);
+        if (level.getBlockEntity(pos) instanceof ShulkerPistonBlockEntity be) {
+            VoxelShape shape = BASE_SHAPE_BY_DIRECTION.get(facing);
             boolean isClient = VersionCompat.isClientSide(level);
             AABB lid = forCollision ? be.getCollisionLidBoundingBox(facing, isClient) : be.getLidBoundingBox(facing);
-            double minX = Math.max(0.0, lid.minX);
-            double minY = Math.max(0.0, lid.minY);
-            double minZ = Math.max(0.0, lid.minZ);
-            double maxX = Math.min(1.0, lid.maxX);
-            double maxY = Math.min(1.0, lid.maxY);
-            double maxZ = Math.min(1.0, lid.maxZ);
-            if (maxX > minX + 1.0E-5 && maxY > minY + 1.0E-5 && maxZ > minZ + 1.0E-5) {
-                return Shapes.or(baseShape, Shapes.box(minX, minY, minZ, maxX, maxY, maxZ));
+            VoxelShape lidSlice = clipBoxToUnit(lid);
+            if (!lidSlice.isEmpty()) {
+                shape = Shapes.or(shape, lidSlice);
             }
-            return baseShape;
+            if (includeBarrier) {
+                AABB barrier = be.getBarrierBoundingBox(facing);
+                if (barrier != null) {
+                    VoxelShape barrierSlice = clipBoxToUnit(barrier);
+                    if (!barrierSlice.isEmpty()) {
+                        shape = Shapes.or(shape, barrierSlice);
+                    }
+                }
+            }
+            return shape;
         }
         return Shapes.block();
+    }
+
+    private static VoxelShape clipBoxToUnit(AABB box) {
+        double minX = Math.max(0.0, box.minX);
+        double minY = Math.max(0.0, box.minY);
+        double minZ = Math.max(0.0, box.minZ);
+        double maxX = Math.min(1.0, box.maxX);
+        double maxY = Math.min(1.0, box.maxY);
+        double maxZ = Math.min(1.0, box.maxZ);
+        if (maxX > minX + 1.0E-5 && maxY > minY + 1.0E-5 && maxZ > minZ + 1.0E-5) {
+            return Shapes.box(minX, minY, minZ, maxX, maxY, maxZ);
+        }
+        return Shapes.empty();
     }
 
     @Override
