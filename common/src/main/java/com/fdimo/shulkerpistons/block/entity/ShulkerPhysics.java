@@ -5,8 +5,14 @@ import com.fdimo.shulkerpistons.block.ShulkerPistonExtensionBlock;
 import com.fdimo.shulkerpistons.compat.VersionCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -16,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.Optional;
 
 public final class ShulkerPhysics {
 
@@ -71,6 +78,135 @@ public final class ShulkerPhysics {
             return BlockHitResult.miss(barrierHit.getLocation(), barrierHit.getDirection(), pos);
         }
         return solidHit;
+    }
+
+    public static boolean tryBounceProjectile(Level level, Projectile projectile) {
+        if (!projectile.isAlive() || projectile.noPhysics) {
+            return false;
+        }
+        Vec3 vel = projectile.getDeltaMovement();
+        if (vel.lengthSqr() < 1.0E-7) {
+            return false;
+        }
+
+        Vec3 from = projectile.position();
+        Vec3 to = from.add(vel);
+
+        BlockHitResult solidHit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile));
+        Vec3 clipEnd = solidHit.getType() != HitResult.Type.MISS ? solidHit.getLocation() : to;
+
+        BlockHitResult barrierHit = BlockGetter.traverseBlocks(from, clipEnd, null, (ctx, pos) -> {
+            BlockState state = level.getBlockState(pos);
+            VoxelShape barrierShape;
+            if (state.getBlock() instanceof ShulkerPistonExtensionBlock) {
+                barrierShape = ShulkerPistonExtensionBlock.getBarrierSliceShape(state, level, pos);
+            } else if (state.getBlock() instanceof ShulkerPistonBlock) {
+                barrierShape = ShulkerPistonBlock.getBarrierSliceShape(state, level, pos);
+            } else {
+                return null;
+            }
+            if (barrierShape.isEmpty()) {
+                return null;
+            }
+            BlockHitResult hit = barrierShape.clip(from, clipEnd, pos);
+            if (hit == null) {
+                return null;
+            }
+            if (!hit.isInside()) {
+                Direction face = hit.getDirection();
+                double vn = vel.x * face.getStepX() + vel.y * face.getStepY() + vel.z * face.getStepZ();
+                if (vn >= -1.0E-5) {
+                    return null;
+                }
+            }
+            return hit;
+        }, ctx -> null);
+
+        if (barrierHit == null) {
+            return false;
+        }
+
+        Vec3 impactPos = barrierHit.getLocation();
+        double barrierDistSq = from.distanceToSqr(impactPos);
+
+        AABB searchBox = new AABB(from, impactPos).inflate(0.35);
+        Entity owner = projectile.getOwner();
+        for (Entity target : level.getEntities(projectile, searchBox, e -> e.isPickable() && !e.isSpectator() && e.isAlive())) {
+            if (target == owner && projectile.tickCount < 2) {
+                continue;
+            }
+            Optional<Vec3> entityHit = target.getBoundingBox().inflate(0.3).clip(from, impactPos);
+            if (entityHit.isPresent() && from.distanceToSqr(entityHit.get()) < barrierDistSq) {
+                return false;
+            }
+        }
+
+        Vec3 reflectedVel;
+        Vec3 bouncePos;
+        if (barrierHit.isInside()) {
+            BlockPos hitPos = barrierHit.getBlockPos();
+            BlockState hitState = level.getBlockState(hitPos);
+            Direction facing = hitState.hasProperty(ShulkerPistonExtensionBlock.FACING)
+                    ? hitState.getValue(ShulkerPistonExtensionBlock.FACING)
+                    : (hitState.hasProperty(ShulkerPistonBlock.FACING) ? hitState.getValue(ShulkerPistonBlock.FACING) : Direction.UP);
+            Vec3 center = Vec3.atCenterOf(hitPos);
+            double dx = facing.getAxis() == Direction.Axis.X ? 0.0 : from.x - center.x;
+            double dy = facing.getAxis() == Direction.Axis.Y ? 0.0 : from.y - center.y;
+            double dz = facing.getAxis() == Direction.Axis.Z ? 0.0 : from.z - center.z;
+            double lenSq = dx * dx + dy * dy + dz * dz;
+            if (lenSq < 1.0E-4) {
+                Direction fallback = facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
+                dx = fallback.getStepX();
+                dy = fallback.getStepY();
+                dz = fallback.getStepZ();
+                lenSq = 1.0;
+            }
+            double invLen = 1.0 / Math.sqrt(lenSq);
+            double ox = dx * invLen;
+            double oy = dy * invLen;
+            double oz = dz * invLen;
+            double speed = Math.max(vel.length(), 0.45);
+            reflectedVel = new Vec3(ox * speed, oy * speed, oz * speed);
+            bouncePos = from.add(ox * 0.15, oy * 0.15, oz * 0.15);
+        } else {
+            Direction hitFace = barrierHit.getDirection();
+            double nx = hitFace.getStepX();
+            double ny = hitFace.getStepY();
+            double nz = hitFace.getStepZ();
+            double vn = vel.x * nx + vel.y * ny + vel.z * nz;
+            reflectedVel = new Vec3(
+                    vel.x - 2.0 * vn * nx,
+                    vel.y - 2.0 * vn * ny,
+                    vel.z - 2.0 * vn * nz
+            );
+            bouncePos = impactPos.add(nx * 0.05, ny * 0.05, nz * 0.05);
+        }
+
+        projectile.setOldPosAndRot();
+        projectile.tickCount++;
+        projectile.setPos(bouncePos.x, bouncePos.y, bouncePos.z);
+        projectile.setDeltaMovement(reflectedVel);
+        updateProjectileRotation(projectile, reflectedVel);
+        VersionCompat.markVelocityDirty(projectile);
+
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(
+                    ParticleTypes.END_ROD,
+                    impactPos.x, impactPos.y, impactPos.z,
+                    6, 0.2, 0.2, 0.2, 0.06
+            );
+        }
+        return true;
+    }
+
+    public static void updateProjectileRotation(Projectile projectile, Vec3 velocity) {
+        double horiz = velocity.horizontalDistance();
+        float yRot = (float) (Mth.atan2(velocity.x, velocity.z) * (180.0 / Math.PI));
+        float xRot = (float) (Mth.atan2(velocity.y, horiz) * (180.0 / Math.PI));
+        projectile.setYRot(yRot);
+        projectile.setXRot(xRot);
+        projectile.yRotO = yRot;
+        projectile.xRotO = xRot;
     }
 
     public static void moveEntityNoclip(Entity entity, Vec3 delta) {
