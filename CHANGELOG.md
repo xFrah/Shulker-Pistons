@@ -2,3 +2,4 @@
 - Shulker force deflects projectiles
 - Fixed texture bug
 - Removed aim blocking through shulker force
+- Better particle effects on piston closing
