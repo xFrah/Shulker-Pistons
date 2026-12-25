@@ -342,10 +342,10 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
             if (next - target < 1.0E-4F) {
                 next = target;
             }
-            if (isClient) {
-                ShulkerBarrierParticles.clearFor(pos);
-            }
             this.extension = next;
+            if (isClient) {
+                ShulkerBarrierParticles.trimBeyond(pos, facing, next);
+            }
             if (facing == Direction.UP) {
                 AABB oldBox = getLidBoundingBox(facing, prev).move(pos);
                 AABB newBox = getLidBoundingBox(facing, next).move(pos);
@@ -471,14 +471,6 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
 
     public boolean isRetracting() {
         return this.extension > (float) this.targetExtension;
-    }
-
-    @Override
-    public void setRemoved() {
-        if (this.level != null && VersionCompat.isClientSide(this.level)) {
-            ShulkerBarrierParticles.clearFor(this.worldPosition);
-        }
-        super.setRemoved();
     }
 
     @Override
