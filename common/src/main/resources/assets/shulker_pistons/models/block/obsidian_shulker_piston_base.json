@@ -1,0 +1,9 @@
+{
+  "parent": "shulker_pistons:block/shulker_piston_base",
+  "textures": {
+    "particle": "shulker_pistons:block/obsidian_shulker_piston_side",
+    "bottom": "shulker_pistons:block/obsidian_shulker_piston_bottom",
+    "side": "shulker_pistons:block/obsidian_shulker_piston_side",
+    "inside": "minecraft:block/obsidian"
+  }
+}

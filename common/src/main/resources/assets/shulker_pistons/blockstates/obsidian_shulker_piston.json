@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "extended=false,facing=down": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_closed",
+      "x": 90
+    },
+    "extended=false,facing=east": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_closed",
+      "y": 90
+    },
+    "extended=false,facing=north": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_closed"
+    },
+    "extended=false,facing=south": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_closed",
+      "y": 180
+    },
+    "extended=false,facing=up": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_closed",
+      "x": 270
+    },
+    "extended=false,facing=west": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_closed",
+      "y": 270
+    },
+    "extended=true,facing=down": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_base",
+      "x": 90
+    },
+    "extended=true,facing=east": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_base",
+      "y": 90
+    },
+    "extended=true,facing=north": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_base"
+    },
+    "extended=true,facing=south": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_base",
+      "y": 180
+    },
+    "extended=true,facing=up": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_base",
+      "x": 270
+    },
+    "extended=true,facing=west": {
+      "model": "shulker_pistons:block/obsidian_shulker_piston_base",
+      "y": 270
+    }
+  }
+}
