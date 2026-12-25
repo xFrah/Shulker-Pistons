@@ -38,7 +38,8 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
 
     public static final int EVENT_SET_TARGET = 1;
     public static final int EVENT_SET_POWER_MASK = 2;
-    public static final int MAX_EXTENSION = 5;
+    public static final int MAX_POWERED_SIDES = 5;
+    public static final int MAX_EXTENSION = 10;
     // Matches vanilla shulker speed: 0.5 blocks in 10 ticks = 0.05 blocks/tick
     public static final float SPEED_PER_TICK = 0.05F;
     private static final float LID_HEIGHT = 0.75F; // 12 pixels
@@ -56,21 +57,30 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
         super(ModRegistry.SHULKER_PISTON_BLOCK_ENTITY, pos, state);
     }
 
+    private static int getMaxExtension(BlockState state) {
+        return state.getBlock() instanceof ShulkerPistonBlock piston ? piston.getMaxExtension() : MAX_EXTENSION;
+    }
+
+    public int getMaxExtension() {
+        return getMaxExtension(this.getBlockState());
+    }
+
     public void setPowerState(Level level, BlockPos pos, BlockState state, int newPoweredMask) {
         if (newPoweredMask != this.poweredMask) {
             this.poweredMask = newPoweredMask;
             level.blockEvent(pos, state.getBlock(), EVENT_SET_POWER_MASK, newPoweredMask);
             this.setChanged();
         }
-        this.setDesiredExtension(level, pos, state, Integer.bitCount(newPoweredMask));
+        int blocksPerSide = state.getBlock() instanceof ShulkerPistonBlock piston ? piston.getBlocksPerSide() : 1;
+        this.setDesiredExtension(level, pos, state, Integer.bitCount(newPoweredMask) * blocksPerSide);
     }
 
     public int getPoweredMask() {
         return this.poweredMask;
     }
 
-    public void setDesiredExtension(Level level, BlockPos pos, BlockState state, int poweredSides) {
-        this.desiredExtension = Mth.clamp(poweredSides, 0, MAX_EXTENSION);
+    public void setDesiredExtension(Level level, BlockPos pos, BlockState state, int desiredBlocks) {
+        this.desiredExtension = Mth.clamp(desiredBlocks, 0, getMaxExtension(state));
         Direction facing = state.getValue(ShulkerPistonBlock.FACING);
 
         int newTarget = this.desiredExtension;
@@ -141,7 +151,7 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
     }
 
     private void tryPullBlocks(Level level, BlockPos basePos, Direction facing, int currentCell) {
-        if (currentCell < 1 || currentCell > MAX_EXTENSION) {
+        if (currentCell < 1 || currentCell > this.getMaxExtension()) {
             return;
         }
         BlockPos pullFromPos = basePos.relative(facing, currentCell + 1);
@@ -345,7 +355,7 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
             if (!isClient && this.extension <= 1.0E-5F && this.targetExtension == 0 && state.getValue(ShulkerPistonBlock.EXTENDED)) {
                 level.setBlock(pos, state.setValue(ShulkerPistonBlock.EXTENDED, false), Block.UPDATE_CLIENTS);
             }
-            if (prev == (float) MAX_EXTENSION || this.extension == target) {
+            if (prev == (float) getMaxExtension(state) || this.extension == target) {
                 doNeighborUpdates(level, pos, state);
             }
         } else if (this.stopGraceTicks > 0) {
@@ -365,8 +375,9 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
 
     private void syncExtensionBlocks(Level level, BlockPos pos, Direction facing) {
         int neededCells = (int) Math.ceil(this.extension - 1.0E-5F);
+        int maxExtension = this.getMaxExtension();
         int flags = VersionCompat.isClientSide(level) ? Block.UPDATE_CLIENTS : Block.UPDATE_ALL;
-        for (int d = 1; d <= MAX_EXTENSION; d++) {
+        for (int d = 1; d <= maxExtension; d++) {
             BlockPos cellPos = pos.relative(facing, d);
             BlockState cellState = level.getBlockState(cellPos);
             if (d <= neededCells) {
@@ -391,7 +402,7 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
     @Override
     public boolean triggerEvent(int id, int param) {
         if (id == EVENT_SET_TARGET) {
-            this.targetExtension = Mth.clamp(param, 0, MAX_EXTENSION);
+            this.targetExtension = Mth.clamp(param, 0, this.getMaxExtension());
             return true;
         }
         if (id == EVENT_SET_POWER_MASK) {
@@ -482,10 +493,11 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.extension = Mth.clamp(input.getFloatOr("Extension", 0.0F), 0.0F, (float) MAX_EXTENSION);
+        int maxExtension = this.getMaxExtension();
+        this.extension = Mth.clamp(input.getFloatOr("Extension", 0.0F), 0.0F, (float) maxExtension);
         this.extensionOld = this.extension;
-        this.targetExtension = Mth.clamp(input.getIntOr("TargetExtension", 0), 0, MAX_EXTENSION);
-        this.desiredExtension = Mth.clamp(input.getIntOr("DesiredExtension", 0), 0, MAX_EXTENSION);
+        this.targetExtension = Mth.clamp(input.getIntOr("TargetExtension", 0), 0, maxExtension);
+        this.desiredExtension = Mth.clamp(input.getIntOr("DesiredExtension", 0), 0, maxExtension);
         this.poweredMask = input.getIntOr("PoweredMask", 0);
     }
 
@@ -495,7 +507,7 @@ public class ShulkerPistonBlockEntity extends BlockEntity {
     }
 
     public AABB getRenderBoundingBox() {
-        return new AABB(this.worldPosition).inflate(MAX_EXTENSION + 1.0);
+        return new AABB(this.worldPosition).inflate(this.getMaxExtension() + 1.0);
     }
 
     @Nullable
