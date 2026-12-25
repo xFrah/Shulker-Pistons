@@ -27,57 +27,12 @@ import java.util.Optional;
 public final class ShulkerPhysics {
 
     private static final ThreadLocal<Boolean> NOCLIP = ThreadLocal.withInitial(() -> Boolean.FALSE);
-    private static final ThreadLocal<Integer> BARRIER_RAYCAST_DEPTH = ThreadLocal.withInitial(() -> 0);
 
     private ShulkerPhysics() {
     }
 
     public static boolean isNoclip() {
         return Boolean.TRUE.equals(NOCLIP.get());
-    }
-
-    public static boolean isBarrierRaycast() {
-        return BARRIER_RAYCAST_DEPTH.get() > 0;
-    }
-
-    public static void beginBarrierRaycast() {
-        BARRIER_RAYCAST_DEPTH.set(BARRIER_RAYCAST_DEPTH.get() + 1);
-    }
-
-    public static void endBarrierRaycast() {
-        int depth = BARRIER_RAYCAST_DEPTH.get();
-        BARRIER_RAYCAST_DEPTH.set(Math.max(0, depth - 1));
-    }
-
-    public static BlockHitResult filterBarrierHit(Level level, Vec3 from, Vec3 to, BlockHitResult hit) {
-        if (hit.getType() != HitResult.Type.BLOCK) {
-            return hit;
-        }
-        BlockPos pos = hit.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        VoxelShape barrierShape;
-        VoxelShape solidShape;
-        if (state.getBlock() instanceof ShulkerPistonExtensionBlock) {
-            barrierShape = ShulkerPistonExtensionBlock.getBarrierSliceShape(state, level, pos);
-            solidShape = ShulkerPistonExtensionBlock.getLidOutlineShape(state, level, pos);
-        } else if (state.getBlock() instanceof ShulkerPistonBlock) {
-            barrierShape = ShulkerPistonBlock.getBarrierSliceShape(state, level, pos);
-            solidShape = ShulkerPistonBlock.getSolidOutlineShape(state, level, pos);
-        } else {
-            return hit;
-        }
-        if (barrierShape.isEmpty()) {
-            return hit;
-        }
-        BlockHitResult barrierHit = barrierShape.clip(from, to, pos);
-        if (barrierHit == null) {
-            return hit;
-        }
-        BlockHitResult solidHit = solidShape.isEmpty() ? null : solidShape.clip(from, to, pos);
-        if (solidHit == null || barrierHit.getLocation().distanceToSqr(from) < solidHit.getLocation().distanceToSqr(from) - 1.0E-5) {
-            return BlockHitResult.miss(barrierHit.getLocation(), barrierHit.getDirection(), pos);
-        }
-        return solidHit;
     }
 
     public static boolean tryBounceProjectile(Level level, Projectile projectile) {
